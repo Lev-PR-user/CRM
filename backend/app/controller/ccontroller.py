@@ -2,17 +2,17 @@ from typing import Dict, Any, Optional
 from fastapi import Depends, HTTPException, APIRouter
 from sqlalchemy.orm import Session
 from ..db import get_db
-from ..services import Ccservice, require_roles
+from ..services import Ccservice, require_roles, get_current_user
 
 MACRoute = APIRouter(
-    prefix="/pclients", 
-    tags=["/pclients"],
+    prefix="/mclients", 
+    tags=["/mclients"],
     dependencies=[Depends(require_roles(["админ", "менеджер"]))]
     )
 
 ACRoute = APIRouter(
-    prefix="/pclients", 
-    tags=["/pclients"],
+    prefix="/clients", 
+    tags=["/clients"],
     dependencies=[Depends(require_roles(["админ"]))]
     )
 
@@ -37,10 +37,10 @@ def get_client(клиент_id: Optional[int] = None, имя: Optional[str] = No
         raise HTTPException(status_code=500, detail=f"Ошибка при получении клиента: {str(e)}")
 
 @ACRoute.post("/client_create")
-def create_client(clientdata: Dict[str, Any], db: Session = Depends(get_db)):
+def create_client(clientdata: Dict[str, Any], пользователь_id = Depends(get_current_user), db: Session = Depends(get_db)):
     try:
         service = Ccservice(db)
-        return service.Screate_client(clientdata)
+        return service.Screate_client(clientdata, пользователь_id)
     except HTTPException:
         raise
     except Exception as e:

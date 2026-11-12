@@ -116,7 +116,9 @@ class КлиентыM(Base):
     __tablename__ = 'клиенты'
     __table_args__ = (
         ForeignKeyConstraint(['тип'], ['тип_клиента.тип_клиента_id'], name='тип_fk'),
-        Index('тип_fk', 'тип')
+        ForeignKeyConstraint(['пользователь'], ['пользователи.пользователь_id'], name='пользователь_клиента_fk'),
+        Index('тип_fk', 'тип'),
+        Index('пользователь_клиента_fk', 'пользователь') 
     )
 
     клиент_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -172,21 +174,22 @@ class ПользователиM(Base):
     журнал_действий: Mapped[list['ЖурналДействийM']] = relationship('ЖурналДействийM', back_populates='пользователи')
     операторы: Mapped[list['ОператорыM']] = relationship('ОператорыM', back_populates='пользователи')
     уведомления: Mapped[list['УведомленияM']] = relationship('УведомленияM', back_populates='пользователи')
+    клиенты: Mapped[list['КлиентыM']] = relationship('КлиентыM', back_populates='пользователи')
 
 @event.listens_for(ПользователиM, "before_insert")
 def set_default_role(mapper, connection, target):
-    if target.роль_id is None:
+    if target.роль is None:
+        client_role_id = connection.execute(
+            select(РолиM.роль_id).where(РолиM.название_роли == "клиент")
+        ).scalar()
 
-        client_role = connection.execute(select(РолиM).where(РолиM.название_роли == "клиент")).scalar()
-
-        if client_role:
-            target.роль_id == client_role.id
-
-        else: 
+        if client_role_id is not None:
+            target.роль = client_role_id
+        else:
             insert_client_role = insert(РолиM).values(название_роли="клиент")
             result = connection.execute(insert_client_role)
-            target.роль_id = result.inserted_primary_key[0]
-
+            target.роль = result.inserted_primary_key[0]
+            
 class ЖурналДействийM(Base):
     __tablename__ = 'журнал_действий'
     __table_args__ = (
@@ -265,13 +268,13 @@ class ЗаказыM(Base):
         ForeignKeyConstraint(['оборудование'], ['оборудование.оборудование_id'], name='оборудование_fk'),
         ForeignKeyConstraint(['оператор'], ['операторы.оператор_id'], name='оператор_заказа_fk'),
         ForeignKeyConstraint(['услуги'], ['услуги.услуга_id'], name='услуга_fk'),
-        ForeignKeyConstraint(['статус_заказа'], ['статусы_заказы.статус_заказа_id'], name='статусы_заказы_fk'),
+        ForeignKeyConstraint(['статус'], ['статусы_заказы.статус_заказа_id'], name='статусы_заказы_fk'),
         Index('клиент_fk', 'клиент'),
         Index('оборудование_fk', 'оборудование'),
         Index('оператор_заказа_fk', 'оператор'),
         Index('услуга_fk', 'услуги'),
         Index('услуга_заказа_fk', 'локации'),
-        Index('статусы_заказы_fk', 'статус_заказа')
+        Index('статусы_заказы_fk', 'статус')
 
     )
 

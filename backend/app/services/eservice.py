@@ -82,7 +82,7 @@ class Ceservice():
 
         return {
             "message": "оборудование обновлено",
-            "eqiupment": self._public(db_equipment)
+            "equipment": self._public(db_equipment)
         }
 
     def Sdelete_equipment(self, оборудование_id: int) -> Dict[str, Any]:

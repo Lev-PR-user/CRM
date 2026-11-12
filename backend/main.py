@@ -5,7 +5,8 @@ from dotenv import load_dotenv
 import os
 
 from app.controller import ACRoute, AORoute, ASRoute, ALRoute, AERoute, ASERoute, ATCRoute
-from app.controller import MAORoute, MAERoute, MATCRoute, MASERoute, MACRoute
+from app.controller import MAORoute, OMAERoute, MATCRoute, MASERoute, MACRoute
+from app.controller import URoute, DURoute, PLRoute, RRoute, PSRoute, ORDERoute
 
 load_dotenv()
 
@@ -20,10 +21,13 @@ app.add_middleware(
 )
 
 """"Публичные маршруты"""
-app.include_router(DURoute)
-app.include_router(PCRoute)
+app.include_router(URoute)
+app.include_router(PLRoute)
 app.include_router(PSRoute)
 
+""""Защищенные маршруты"""
+app.include_router(DURoute)
+app.include_router(ORDERoute)
 
 """Админ маршруты"""
 app.include_router(ACRoute)
@@ -33,10 +37,14 @@ app.include_router(ALRoute)
 app.include_router(AERoute)
 app.include_router(ASERoute)
 app.include_router(ATCRoute)
+app.include_router(RRoute)
+
 
 """"Менеджер маршруты"""
 app.include_router(MAORoute)
-app.include_router(MAERoute)
+
+app.include_router(OMAERoute)
+
 app.include_router(MATCRoute)
 app.include_router(MASERoute)
 app.include_router(MACRoute)

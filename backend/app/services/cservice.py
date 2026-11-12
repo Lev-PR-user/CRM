@@ -37,18 +37,19 @@ class Ccservice():
 
         return self._public(db_client)
 
-    def Screate_client(self, clientdata: Dict[str, Any]) -> Dict[str, Any]:
+    def Screate_client(self, clientdata: Dict[str, Any], пользователь_id: int) -> Dict[str, Any]:
 
         self.validator.validate_create_client(clientdata)
 
         db_client_data = {
             "name": clientdata["имя"],
             "type": clientdata["тип"],
+            "user": пользователь_id,
             "notes": clientdata["заметки"],
             "contacts": clientdata["контакты"]
         }
 
-        db_client = self.repository.create_client(db_client_data)
+        db_client = self.repository.create_client(db_client_data, пользователь_id)
 
         return {
             "message": "Клиент создан",
