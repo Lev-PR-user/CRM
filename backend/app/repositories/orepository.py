@@ -7,8 +7,12 @@ class Corepository():
     def __init__(self, db: Session):
         self.db = db
 
-    def get_all(self,) -> List[ОператорыM]:
-        return self.db.query(ОператорыM).all()
+    def get_all(self) -> List[ОператорыM]:
+        try:
+            return self.db.query(ОператорыM).all()
+        except HTTPException:
+            self.db.rollback()
+            raise
     
     def create_operator(self, Odata: Dict[str, Any]) -> ОператорыM:
         try:
