@@ -9,8 +9,8 @@ from .tcservice import Ctcservice
 from .cservice import Ccservice
 from .orderservice import Corderservice
 from .status_Pservice import Cspservice
-from .status_Pservice import Cspservice
 from .pmservice import Cpmservice
-from .pservice import Cpservices
+from .pservice import Cpservice
+from .statusnotificationservice import Cstatusnotification
 
 from .authservice import createtoken, password_hash, verify_password, get_current_user, require_roles
