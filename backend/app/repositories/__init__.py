@@ -13,3 +13,5 @@ from .pmrepository import Cpmrepository
 from .prepository import Cprepository
 from .statusnotificationrepository import Cstatusnotification
 from .categorynotificationrepository import Ccategorynotificationrepository
+from .channelnotificationrepository import Cchannelnotification
+from .notificationrepository import Cnotification

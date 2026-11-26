@@ -10,7 +10,7 @@ class Ccategorynotificationrepository:
 
     def get_category_notification_by_id(self, категория_уведомления_id: int) -> Optional[КатегорияУведомленияM]:
         try: 
-            self.db.query(КатегорияУведомленияM).filter(КатегорияУведомленияM.категория_уведомления_id == категория_уведомления_id)
+           return self.db.query(КатегорияУведомленияM).filter(КатегорияУведомленияM.категория_уведомления_id == категория_уведомления_id).first()
         except HTTPException:
             self.db.rollback()
             raise
@@ -22,10 +22,10 @@ class Ccategorynotificationrepository:
             self.db.rollback()
             raise
 
-    def create_category_notification(self, categorynotificationdata: Dict[str, Any]) -> КатегорияУведомленияM:
+    def create_category_notification(self, categorynotificationata: Dict[str, Any]) -> КатегорияУведомленияM:
         try:
             category_notification_db = КатегорияУведомленияM(
-                категория=categorynotificationdata["category"]
+                категория=categorynotificationata["category"]
             )
 
             self.db.add(category_notification_db)
@@ -39,15 +39,15 @@ class Ccategorynotificationrepository:
             self.db.rollback()
             raise
 
-    def update_category_notification(self, категория_уведомления_id: int, updatecategorynotificationsata: Dict[str, Any]) -> КатегорияУведомленияM:
+    def update_category_notification(self, категория_уведомления_id: int, updatecategorynotificationata: Dict[str, Any]) -> КатегорияУведомленияM:
         try:
             category_notification_db = self.get_category_notification_by_id(категория_уведомления_id)
 
             if category_notification_db is None:
-                raise HTTPException(status_code=400, detail="Такой катеегории уведомления нет")
+                raise HTTPException(status_code=400, detail="Такой категории уведомления нет")
 
-            if "category" in updatecategorynotificationsata:
-                category_notification_db.категория = updatecategorynotificationsata["category"]
+            if "category" in updatecategorynotificationata:
+                category_notification_db.категория = updatecategorynotificationata["category"]
 
             self.db.commit()
 

@@ -18,34 +18,34 @@ class Ccategorynotificationservice:
     def get_all(self):
         return [self._public(cs) for cs in self.repository.get_all()]
     
-    def create_category_notification(self, categorynotificationdata: Dict[str, Any]):
+    def create_category_notification(self, categorynotificationata: Dict[str, Any]):
 
         db_notification_data = {
-            "category": categorynotificationdata["категория"]
+            "category": categorynotificationata["категория"]
         }
 
         db_category_notification = self.repository.create_category_notification(db_notification_data)
 
         return {
             "message": "Категория успешно создана",
-            "category_notification": self. _public(db_category_notification)
+            "category": self. _public(db_category_notification)
         }
 
-    def update_category_notfication(self, категория_уведомления_id: int, updatecategorynotificationsata: Dict[str, Any]):
+    def update_category_notfication(self, категория_уведомления_id: int, updatecategorynotificationata: Dict[str, Any]):
 
-        db_category_notification_data ={}
+        db_category_notification_data = {}
 
-        if "категория" in updatecategorynotificationsata:
-            db_category_notification_data["category"] = updatecategorynotificationsata["категория"]
+        if "категория" in updatecategorynotificationata:
+            db_category_notification_data["category"] = updatecategorynotificationata["категория"]
 
         db_category_notification = self.repository.update_category_notification(категория_уведомления_id, db_category_notification_data)
 
         return {
-            "messaage": "Категория успешно обновлена",
+            "message": "Категория успешно обновлена",
             "category": self._public(db_category_notification)
         }
 
-    def delete_category_notification(категория_уведомления_id: int):
+    def delete_category_notification(self, категория_уведомления_id: int):
 
         self.repository.delete_category_notification(категория_уведомления_id)
 
