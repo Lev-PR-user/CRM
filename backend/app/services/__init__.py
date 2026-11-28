@@ -8,6 +8,13 @@ from .oservice import Coservice
 from .tcservice import Ctcservice
 from .cservice import Ccservice
 from .orderservice import Corderservice
+from .status_Pservice import Cspservice
+from .pmservice import Cpmservice
+from .pservice import Cpservice
+from .statusnotificationservice import Cstatusnotificationservice
+from .categorynotificationservice import Ccategorynotificationservice
+from .channelnotificationservice import Cchannelnotificationservice
+from .notificationservice import Cnotificationservice
 
 from .status_Pservice import Cspservice
 from .pmservice import Cpmservice
