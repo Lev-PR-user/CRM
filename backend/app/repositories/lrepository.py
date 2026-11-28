@@ -8,15 +8,19 @@ class Clrepository():
         self.db = db
 
     def get_all(self) -> List[ЛокацииM]:
-        return self.db.query(ЛокацииM).all()
+        try:
+            return self.db.query(ЛокацииM).all()
+        except HTTPException:
+            self.db.rollback()
+            raise
 
     def create_location(self, locationdata: Dict[str, Any]) -> ЛокацииM:
         try:
 
             location_db = ЛокацииM(
-                название= locationdata["name"],
-                адрес= locationdata["address"],
-                часы_работы= locationdata["openning_hours"]
+                название=locationdata["name"],
+                адрес=locationdata["address"],
+                часы_работы=locationdata["openning_hours"]
             )
 
             self.db.add(location_db)
