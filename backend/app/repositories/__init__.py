@@ -15,3 +15,5 @@ from .statusnotificationrepository import Cstatusnotification
 from .categorynotificationrepository import Ccategorynotificationrepository
 from .channelnotificationrepository import Cchannelnotification
 from .notificationrepository import Cnotification
+from .actionrepository import Cactionrepository
+from .mactionrepository import Cmactionrepository
