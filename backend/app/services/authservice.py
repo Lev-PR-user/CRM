@@ -1,12 +1,14 @@
-# создание токена, хэш паролей
 from datetime import datetime, timedelta, timezone
-from typing import Optional, Dict, Any
+from typing import Optional, Dict, Any, List
 from jose import jwt, JWTError
 from fastapi import Depends, status, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from dotenv import load_dotenv
+from sqlalchemy.orm import Session
 import os
 import bcrypt
+from ..db import get_db
+from ..models import ПользователиM
 
 load_dotenv()
 
@@ -56,3 +58,20 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> int:
         if user_id is None:
             raise HTTPException(status_code=401)
         return int(user_id)
+
+def require_roles(allowed_roles: List[str]):
+    def role_checker(пользователь_id: int = Depends(get_current_user), db: Session = Depends(get_db)) -> int:
+
+        user = db.query(ПользователиM).filter(ПользователиM.пользователь_id == пользователь_id).first()
+
+        if not user:
+            raise HTTPException(status_code=401, detail="Пользователь не найден")
+
+        if not user.роли:
+            raise HTTPException(status_code=403, detail="У вас не назначена роль")
+
+        if user.роли.название_роли not in allowed_roles:
+            raise HTTPException(status_code=403, detail=f"Доступ запрещен. Требуется роль: {', '.join(allowed_roles)}")
+
+        return пользователь_id
+    return role_checker

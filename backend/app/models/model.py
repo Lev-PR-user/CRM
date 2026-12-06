@@ -2,7 +2,7 @@ from typing import Optional
 import datetime
 import decimal
 
-from sqlalchemy import DECIMAL, Date, ForeignKeyConstraint, Index, Integer, JSON, String, Text
+from sqlalchemy import DECIMAL, Date, ForeignKeyConstraint, Index, Integer, JSON, String, Text, event, insert, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 class Base(DeclarativeBase):
@@ -116,15 +116,19 @@ class КлиентыM(Base):
     __tablename__ = 'клиенты'
     __table_args__ = (
         ForeignKeyConstraint(['тип'], ['тип_клиента.тип_клиента_id'], name='тип_fk'),
-        Index('тип_fk', 'тип')
+        ForeignKeyConstraint(['пользователь'], ['пользователи.пользователь_id'], name='пользователь_клиента_fk'),
+        Index('тип_fk', 'тип'),
+        Index('пользователь_клиента_fk', 'пользователь') 
     )
 
     клиент_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     имя: Mapped[str] = mapped_column(String(255), nullable=False)
     тип: Mapped[int] = mapped_column(Integer, nullable=False)
+    пользователь: Mapped[int] = mapped_column(Integer, nullable=False)
     заметки: Mapped[str] = mapped_column(String(255), nullable=True)
     контакты: Mapped[Optional[dict]] = mapped_column(JSON)
 
+    пользователи: Mapped['ПользователиM'] = relationship('ПользователиM', back_populates='клиенты')
     тип_клиента: Mapped['ТипКлиентаM'] = relationship('ТипКлиентаM', back_populates='клиенты')
     заказы: Mapped[list['ЗаказыM']] = relationship('ЗаказыM', back_populates='клиенты')
 
@@ -170,8 +174,22 @@ class ПользователиM(Base):
     журнал_действий: Mapped[list['ЖурналДействийM']] = relationship('ЖурналДействийM', back_populates='пользователи')
     операторы: Mapped[list['ОператорыM']] = relationship('ОператорыM', back_populates='пользователи')
     уведомления: Mapped[list['УведомленияM']] = relationship('УведомленияM', back_populates='пользователи')
+    клиенты: Mapped[list['КлиентыM']] = relationship('КлиентыM', back_populates='пользователи')
 
+@event.listens_for(ПользователиM, "before_insert")
+def set_default_role(mapper, connection, target):
+    if target.роль is None:
+        client_role_id = connection.execute(
+            select(РолиM.роль_id).where(РолиM.название_роли == "клиент")
+        ).scalar()
 
+        if client_role_id is not None:
+            target.роль = client_role_id
+        else:
+            insert_client_role = insert(РолиM).values(название_роли="клиент")
+            result = connection.execute(insert_client_role)
+            target.роль = result.inserted_primary_key[0]
+            
 class ЖурналДействийM(Base):
     __tablename__ = 'журнал_действий'
     __table_args__ = (
@@ -233,6 +251,15 @@ class УведомленияM(Base):
     статус_уведомления: Mapped['СтатусУведомленияM'] = relationship('СтатусУведомленияM', back_populates='уведомления')
 
 
+class Статусы_ЗаказыM(Base):
+    __tablename__ = 'статусы_заказы'
+
+    статус_заказа_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    статус: Mapped[Optional[str]] = mapped_column(String(100))
+
+    заказы: Mapped[list['ЗаказыM']] = relationship('ЗаказыM', back_populates='статус_')
+
+
 class ЗаказыM(Base):
     __tablename__ = 'заказы'
     __table_args__ = (
@@ -241,19 +268,23 @@ class ЗаказыM(Base):
         ForeignKeyConstraint(['оборудование'], ['оборудование.оборудование_id'], name='оборудование_fk'),
         ForeignKeyConstraint(['оператор'], ['операторы.оператор_id'], name='оператор_заказа_fk'),
         ForeignKeyConstraint(['услуги'], ['услуги.услуга_id'], name='услуга_fk'),
+        ForeignKeyConstraint(['статус'], ['статусы_заказы.статус_заказа_id'], name='статусы_заказы_fk'),
         Index('клиент_fk', 'клиент'),
         Index('оборудование_fk', 'оборудование'),
         Index('оператор_заказа_fk', 'оператор'),
         Index('услуга_fk', 'услуги'),
-        Index('услуга_заказа_fk', 'локации')
+        Index('услуга_заказа_fk', 'локации'),
+        Index('статусы_заказы_fk', 'статус')
+
     )
 
     заказ_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     клиент: Mapped[int] = mapped_column(Integer, nullable=False)
     услуги: Mapped[int] = mapped_column(Integer, nullable=False)
     локации: Mapped[int] = mapped_column(Integer, nullable=False)
-    оператор: Mapped[int] = mapped_column(Integer, nullable=False)
-    оборудование: Mapped[int] = mapped_column(Integer, nullable=False)
+    оператор: Mapped[int] = mapped_column(Integer, nullable=True)
+    оборудование: Mapped[int] = mapped_column(Integer, nullable=True)
+    статус: Mapped[int] = mapped_column(Integer, nullable=False)
     дата_начала: Mapped[datetime.date] = mapped_column(Date, nullable=False)
     дата_конца: Mapped[datetime.date] = mapped_column(Date, nullable=False)
 
@@ -262,6 +293,7 @@ class ЗаказыM(Base):
     оборудование_: Mapped['ОборудованиеM'] = relationship('ОборудованиеM', back_populates='заказы')
     операторы: Mapped['ОператорыM'] = relationship('ОператорыM', back_populates='заказы')
     услуги_: Mapped['УслугиM'] = relationship('УслугиM', back_populates='заказы')
+    статус_: Mapped['Статусы_ЗаказыM'] = relationship('Статусы_ЗаказыM', back_populates='заказы')
     платежи: Mapped[list['ПлатежиM']] = relationship('ПлатежиM', back_populates='заказы_')
 
 

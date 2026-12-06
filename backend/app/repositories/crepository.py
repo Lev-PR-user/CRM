@@ -8,14 +8,20 @@ class Ccrepository():
         self.db = db
 
     def get_all(self) -> List[КлиентыM]:
-        return self.db.query(КлиентыM).all()
+        try:
+            return self.db.query(КлиентыM).all()
+        
+        except HTTPException:
+            self.db.rollback()
+            raise
 
-    def create_client(self, clientdata: Dict[str, Any]) -> КлиентыM:
+    def create_client(self, clientdata: Dict[str, Any], пользователь_id: int) -> КлиентыM:
         try: 
 
             client_db = КлиентыM(
                 имя=clientdata["name"],
                 тип=clientdata["type"],
+                пользователь=clientdata["user"],
                 заметки=clientdata["notes"],
                 контакты=clientdata["contacts"]
             )

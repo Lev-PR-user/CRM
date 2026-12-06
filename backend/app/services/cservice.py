@@ -15,6 +15,7 @@ class Ccservice():
             "id": db_client.клиент_id,
             "name": db_client.имя,
             "type": db_client.тип,
+            "user": db_client.пользователь,
             "notes": db_client.заметки,
             "contacts": db_client.контакты
         }
@@ -36,18 +37,19 @@ class Ccservice():
 
         return self._public(db_client)
 
-    def Screate_client(self, clientdata: Dict[str, Any]) -> Dict[str, Any]:
+    def Screate_client(self, clientdata: Dict[str, Any], пользователь_id: int) -> Dict[str, Any]:
 
         self.validator.validate_create_client(clientdata)
 
         db_client_data = {
             "name": clientdata["имя"],
             "type": clientdata["тип"],
+            "user": пользователь_id,
             "notes": clientdata["заметки"],
             "contacts": clientdata["контакты"]
         }
 
-        db_client = self.repository.create_client(db_client_data)
+        db_client = self.repository.create_client(db_client_data, пользователь_id)
 
         return {
             "message": "Клиент создан",
@@ -71,6 +73,14 @@ class Ccservice():
 
         return {
             "message": "Клиент успешно обновлен",
+            "client": self._public(db_client)
+        }
+
+    def Supdate_type_client(self, клиент_id: int, тип_клиента_id: int):
+        db_client = self.repository.update_client(клиент_id, {"type": тип_клиента_id})
+
+        return {
+            "message": "Тип клиента успешно обновлен",
             "client": self._public(db_client)
         }
 

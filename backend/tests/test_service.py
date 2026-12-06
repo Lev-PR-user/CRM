@@ -1,6 +1,6 @@
 from data import service_data
 from data_def import _register_and_login
-from data import user_data, user_login_number
+from data import user_data, user_login_number, user_data_m, user_data_o, user_data_c
 
 def test_get_service_by_id(client):
     user, headers = _register_and_login(client, user_data, user_login_number)
@@ -294,3 +294,143 @@ def test_delete_service_without_token(client):
 
     assert delete_res.status_code == 401
     assert delete_res.json()["detail"] == "Not authenticated"
+
+def test_get_services_without_token(client):
+    response = client.get("/pservices/services")
+
+    assert response.status_code == 200
+
+
+def test_get_services_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.get("/pservices/services", headers=headers)
+
+    assert response.status_code == 200
+
+
+def test_create_service_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.post(
+        "/services/service_create",
+        json=service_data,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_service_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.put(
+        "/services/service_update",
+        params={"услуга_id": 1},
+        json={"услуга": "x"},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_service_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.delete(
+        "/services/service_delete",
+        params={"услуга_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_get_services_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.get("/pservices/services", headers=headers)
+
+    assert response.status_code == 200
+
+
+def test_create_service_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.post(
+        "/services/service_create",
+        json=service_data,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_service_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.put(
+        "/services/service_update",
+        params={"услуга_id": 1},
+        json={"услуга": "x"},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_service_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.delete(
+        "/services/service_delete",
+        params={"услуга_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_get_services_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.get("/pservices/services", headers=headers)
+
+    assert response.status_code == 200
+
+
+def test_create_service_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.post(
+        "/services/service_create",
+        json=service_data,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_service_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.put(
+        "/services/service_update",
+        params={"услуга_id": 1},
+        json={"услуга": "x"},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_service_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.delete(
+        "/services/service_delete",
+        params={"услуга_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403

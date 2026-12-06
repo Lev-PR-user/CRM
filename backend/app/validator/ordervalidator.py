@@ -1,18 +1,36 @@
-from typing import Dict, Any
+from typing import Dict, Any, Optional
+from datetime import datetime
 from fastapi import HTTPException
-from ..repositories import Corderrepository
 
 class Cordervalidator():
-    def __init__(self, repository: Corderrepository):
-        self.repository = repository
+    def create_order(self, orderdata: Dict[str, Any]):
 
-    def validate_create_order(self, orderdata: Dict[str, Any]):
-        """Валидация перед созданием заказа"""
+        required_fields = ["услуги", "локации", "дата_начала", "дата_конца"]
 
-    required_fields = ["название", "адрес", "часы_работы"]
+        for field in required_fields:
+            if field not in orderdata or not orderdata[field]:
+                raise HTTPException(status_code=400, detail=f"Поля '{field}' обязательно для заполнения")
+            
+        parsed_data = orderdata.copy()
 
+        if isinstance(parsed_data["дата_начала"], str):
+            try:
+                parsed_data["дата_начала"] = datetime.strptime(parsed_data["дата_начала"], "%Y-%m-%d").date()
+            except ValueError:
+                raise HTTPException(status_code=400, detail="неверный формат даты")
+            
+        if isinstance(parsed_data["дата_конца"], str):
+            try:
+                parsed_data["дата_конца"] = datetime.strptime(parsed_data["дата_конца"], "%Y-%m-%d").date()
+            except ValueError:
+                raise HTTPException(status_code=400, detail="неверный формат даты")
+            
+        return parsed_data
 
-    def validate_update_order(self, orderupdatedata: Dict[str, Any]):
-        """Валидация перед обновлением заказа"""
+    def assign_resources(self, orderdata: Dict[str, Any]):
 
-        required_fields = ["название", "адрес", "часы_работы"]
+        required_fields = ["оператор", "оборудование"]
+
+        for field in required_fields:
+            if field not in orderdata or not orderdata[field]:
+                raise HTTPException(status_code=400, detail=f"Поля '{field}' обязательно для заполнения")

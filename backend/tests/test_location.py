@@ -1,6 +1,6 @@
 from data import location_data
 from data_def import _register_and_login
-from data import user_data, user_login_number
+from data import user_data, user_login_number, user_data_m, user_data_o, user_data_c
 
 def test_get_location_by_id(client):
     user, headers = _register_and_login(client, user_data, user_login_number)
@@ -337,3 +337,192 @@ def test_delete_location_without_token(client):
 
     assert delete_res.status_code == 401
     assert delete_res.json()["detail"] == "Not authenticated"
+
+def test_get_locations_without_token(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    get_res = client.get("/plocations/locations")
+
+    assert get_res.status_code == 200
+    items = get_res.json() if isinstance(get_res.json(), list) else [get_res.json()]
+    assert any(item["id"] == l_id for item in items)
+
+
+def test_get_location_by_id_without_token(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    get_res = client.get(
+        "/plocations/location_search",
+        params={"локация_id": l_id}
+    )
+
+    assert get_res.status_code == 200
+    item = get_res.json()[0] if isinstance(get_res.json(), list) else get_res.json()
+    assert item["id"] == l_id
+
+def test_create_location_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+def test_update_location_as_manager(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    update_res = client.put(
+        "/locations/location_update",
+        params={"локация_id": l_id},
+        json={"название": "менеджер_изменил"},
+        headers=headers
+    )
+
+    assert update_res.status_code == 403
+
+
+def test_delete_location_as_manager(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    delete_res = client.delete(
+        "/locations/location_delete",
+        params={"локация_id": l_id},
+        headers=headers
+    )
+
+    assert delete_res.status_code == 403
+
+def test_create_location_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_location_as_operator(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    update_res = client.put(
+        "/locations/location_update",
+        params={"локация_id": l_id},
+        json={"название": "оператор_изменил"},
+        headers=headers
+    )
+
+    assert update_res.status_code == 403
+
+
+def test_delete_location_as_operator(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    delete_res = client.delete(
+        "/locations/location_delete",
+        params={"локация_id": l_id},
+        headers=headers
+    )
+
+    assert delete_res.status_code == 403
+
+def test_create_location_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_location_as_client(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    update_res = client.put(
+        "/locations/location_update",
+        params={"локация_id": l_id},
+        json={"название": "клиент_изменил"},
+        headers=headers
+    )
+
+    assert update_res.status_code == 403
+
+
+def test_delete_location_as_client(client):
+    admin, admin_headers = _register_and_login(client, user_data, user_login_number)
+    l_res = client.post(
+        "/locations/location_create",
+        json=location_data,
+        headers=admin_headers
+    )
+    l_id = l_res.json()["location"]["id"]
+
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    delete_res = client.delete(
+        "/locations/location_delete",
+        params={"локация_id": l_id},
+        headers=headers
+    )
+
+    assert delete_res.status_code == 403

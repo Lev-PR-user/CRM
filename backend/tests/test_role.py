@@ -1,13 +1,13 @@
 from data import role_data_admin, role_data_user, role_data
 from data_def import _register_and_login
-from data import user_data, user_login_number
+from data import user_data, user_login_number, user_data_m, user_data_o, user_data_c
 
 def test_get_role_by_id(client):
     user, headers = _register_and_login(client, user_data, user_login_number)
 
     response = client.post(
         "/roles/createrole",
-        json=role_data_admin,
+        json=role_data,
         headers=headers
     )
 
@@ -32,7 +32,7 @@ def test_get_role_by_name(client):
 
     response = client.post(
         "/roles/createrole",
-        json=role_data_admin,
+        json=role_data,
         headers=headers
     )
 
@@ -40,7 +40,7 @@ def test_get_role_by_name(client):
     assert response.json()["Message"] == "роль создана успешно"
 
     r_id = response.json()["role"]["id"]
-    r_name = role_data_admin["название_роли"]
+    r_name = role_data["название_роли"]
 
     get_res_name = client.get(
         "/roles/role_search",
@@ -59,7 +59,7 @@ def test_get_role_without_params(client):
 
     client.post(
         "/roles/createrole",
-        json=role_data_admin,
+        json=role_data,
         headers=headers
     )
 
@@ -73,7 +73,7 @@ def test_get_role_not_found(client):
 
     client.post(
         "/roles/createrole",
-        json=role_data_admin,
+        json=role_data,
         headers=headers
     )
 
@@ -91,7 +91,7 @@ def test_get_all_roles(client):
 
     response = client.post(
         "/roles/createrole",
-        json=role_data_admin,
+        json=role_data,
         headers=headers
     )
 
@@ -114,7 +114,7 @@ def test_get_roles_without_token(client):
 def test_create_role_without_token(client):
     response = client.post(
         "/roles/createrole",
-        json=role_data_user
+        json=role_data
     )
 
     assert response.status_code == 401
@@ -222,7 +222,7 @@ def test_delete_role(client):
 
     response = client.post(
         "/roles/createrole",
-        json=role_data_user,
+        json=role_data,
         headers=headers
     )
 
@@ -243,7 +243,7 @@ def test_delete_role_without_token(client):
 
     response = client.post(
         "/roles/createrole",
-        json=role_data_user,
+        json=role_data,
         headers=headers
     )
 
@@ -256,3 +256,147 @@ def test_delete_role_without_token(client):
 
     assert delete_res.status_code == 401
     assert delete_res.json()["detail"] == "Not authenticated"
+
+def test_get_roles_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.get("/roles/roles", headers=headers)
+
+    assert response.status_code == 403
+
+
+def test_get_role_by_id_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.get(
+        "/roles/role_search",
+        params={"роль_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_create_role_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.post(
+        "/roles/createrole",
+        json=role_data_admin,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_role_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.put(
+        "/roles/update",
+        params={"роль_id": 1},
+        json={"название_роли": "superuser"},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_role_as_manager(client):
+    user, headers = _register_and_login(client, user_data_m, user_data_m)
+
+    response = client.delete(
+        "/roles/delete",
+        params={"роль_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+def test_get_roles_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.get("/roles/roles", headers=headers)
+
+    assert response.status_code == 403
+
+
+def test_create_role_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.post(
+        "/roles/createrole",
+        json=role_data_admin,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_role_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.put(
+        "/roles/update",
+        params={"роль_id": 1},
+        json={"название_роли": "superuser"},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_role_as_operator(client):
+    user, headers = _register_and_login(client, user_data_o, user_data_o)
+
+    response = client.delete(
+        "/roles/delete",
+        params={"роль_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+def test_get_roles_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.get("/roles/roles", headers=headers)
+
+    assert response.status_code == 403
+
+
+def test_create_role_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.post(
+        "/roles/createrole",
+        json=role_data_admin,
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_update_role_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.put(
+        "/roles/update",
+        params={"роль_id": 1},
+        json={"название_роли": "superuser"},
+        headers=headers
+    )
+
+    assert response.status_code == 403
+
+
+def test_delete_role_as_client(client):
+    user, headers = _register_and_login(client, user_data_c, user_data_c)
+
+    response = client.delete(
+        "/roles/delete",
+        params={"роль_id": 1},
+        headers=headers
+    )
+
+    assert response.status_code == 403

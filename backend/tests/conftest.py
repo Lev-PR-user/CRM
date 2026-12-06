@@ -8,7 +8,7 @@ from sqlalchemy import event
 
 from main import app  
 from app.db.connect import get_db
-from app.models.model import Base
+from app.models.model import Base, РолиM
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
 
@@ -28,8 +28,20 @@ def set_sqlite_pragma(dbapi_connection, connection_record):
 
 @pytest.fixture(scope="session", autouse=True)
 def setup_db():
-    """Создает таблицы перед всеми тестами и удаляет после."""
+    """Создает таблицы и предсоздаёт роли перед всеми тестами."""
     Base.metadata.create_all(bind=engine)
+
+    db = TestingSessionLocal()
+    try:
+        db.add_all([
+            РолиM(роль_id=1, название_роли="админ"),
+            РолиM(роль_id=2, название_роли="менеджер"),
+            РолиM(роль_id=3, название_роли="оператор"),
+            РолиM(роль_id=4, название_роли="клиент"),
+        ])
+        db.commit()
+    finally:
+        db.close()
     yield
     Base.metadata.drop_all(bind=engine)
 
@@ -39,7 +51,12 @@ def clean_db():
     yield
     with engine.begin() as connection:
         for table in reversed(Base.metadata.sorted_tables):
-            connection.execute(table.delete())
+            if table.name == "роли":
+                connection.execute(
+                    table.delete().where(table.c.роль_id > 4)
+                )
+            else:
+                connection.execute(table.delete())
 
 
 @pytest.fixture(scope="function")
@@ -54,7 +71,7 @@ def client():
 
     app.dependency_overrides[get_db] = override_get_db
     
-    with TestClient(app, raise_server_exceptions=False) as test_client:
+    with TestClient(app, raise_server_exceptions=True) as test_client:
         yield test_client
         
     app.dependency_overrides.clear()
