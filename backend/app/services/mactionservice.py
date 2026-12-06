@@ -8,6 +8,7 @@ class Cmactionservice():
     def __init__(self, db):
         self.db = db
         self.repository = Cmactionrepository(db)
+        self.validator = Cmactionvalidator(self.repository)
 
     @staticmethod
     def _public(db_maction):
@@ -30,11 +31,13 @@ class Cmactionservice():
 
     def Screate_maction(self, mactiondata: Dict[str, Any]) -> Dict[str, Any]:
 
+        date = self.validator.validate_create_action(mactiondata)
+
         db_maction_data = {
             "user": mactiondata["пользователь"],
             "action": mactiondata["действие"],
             "what_changed": mactiondata["что_изменилось"],
-            "date_changed": mactiondata["дата_изменения"]
+            "date_changed": date
             }
 
         db_maction = self.repository.create_maction(db_maction_data)
